@@ -1,6 +1,11 @@
--- Rollback initial migration
-
--- DROP INDEX IF EXISTS idx_products_name;
--- DROP TABLE IF EXISTS products;
-
-DROP EXTENSION IF EXISTS "uuid-ossp";
+DROP TABLE je_maintenance_details;
+DROP TABLE je_user_transfer_details;
+DROP TABLE je_location_move_details;
+DROP TABLE je_crud_details;
+DROP TABLE journal_entries;
+DROP TABLE action_types;
+DROP TABLE equipment;
+DROP TABLE categories;
+DROP TABLE locations;
+DROP TABLE users;
+DROP TYPE equipment_status;
