@@ -1,0 +1,48 @@
+version: "3.8"
+
+services:
+  # PostgreSQL Database
+  postgres:
+    build:
+      context: ./docker
+      dockerfile: psql.Dockerfile
+    container_name: inventory-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: inventory
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d inventory"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API Server (optional - for production-like local testing)
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: inventory-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8080
+      ENV: development
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/inventory?sslmode=disable
+      LOG_LEVEL: debug
+    profiles:
+      - full
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+    driver: local
